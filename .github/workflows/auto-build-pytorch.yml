@@ -121,6 +121,10 @@ jobs:
           key: pytorch-${{ needs.get_latest_tag.outputs.tag }}
           fail-on-cache-miss: true
 
+      - name: Set up ccache
+        if: steps.restore-ccache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/install-ccache.sh
+
       - name: Build LibTorch
         if: steps.restore-ccache.outputs.cache-hit != 'true'
         env:
@@ -148,8 +152,6 @@ jobs:
         run: |
           set -e
           
-          brew install ccache
-          ccache --version
           ccache -s
 
           sudo xcode-select --switch /Applications/Xcode_16.4.app
@@ -220,6 +222,8 @@ jobs:
     needs: [ get_latest_tag, build_libtorch ]
     if: needs.get_latest_tag.outputs.skip_build == 'false'
     strategy:
+      # Keep collecting other Python wheels if one runner fails.
+      fail-fast: false
       matrix:
         python_version: [ '3.11', '3.12', '3.13', '3.14', '3.15' ]
     name: Build PyTorch for Python ${{ matrix.python_version }}
@@ -264,6 +268,9 @@ jobs:
           path: /Users/runner/Library/Caches/ccache
           key: ccache-LibTorch-${{ needs.get_latest_tag.outputs.tag }}
 
+      - name: Set up ccache
+        run: bash .github/scripts/install-ccache.sh
+
       - name: Build wheel
         env:
           USE_CUDA: "OFF"
@@ -290,8 +297,6 @@ jobs:
         run: |
           set -e
 
-          brew install ccache
-          ccache --version
 
           sudo xcode-select --switch /Applications/Xcode_16.4.app
 
