@@ -42,13 +42,19 @@ Starting from version 2.3, PyTorch has dropped support for Intel-based macOS. Th
 
 ## ⚙️ 构建特性 Build Features
 
-构建矩阵为普通 CPython **3.11–3.15**、Intel **x86_64**，wheel 的部署目标为 **macOS 11.0**，不包含 free-threaded Python。Python 3.15 已于 [2026-10-09 正式发布](https://www.python.org/downloads/release/python-3150/)；[PyTorch 2.15.0 发布说明](https://github.com/pytorch/pytorch/releases/tag/v2.15.0)和[源码元数据](https://github.com/pytorch/pytorch/blob/v2.15.0/pyproject.toml)明确支持 Python 3.15。
+构建矩阵覆盖 Intel **x86_64** 上的标准 CPython **3.11–3.15**（不含 free-threaded 版本）。CI 在 `macos-15-intel` 和 Xcode 16.4 上，通过 `actions/setup-python@v6` 显式选择 x64 运行时。wheel 的部署目标为 **macOS 11.0**，不代表 CI 在 macOS 11 上运行测试。
 
-工作流使用 [macos-15-intel（x64）](https://github.com/actions/runner-images#available-images)和 Xcode 16.4。最近一次构建使用的[镜像 20260824.0482.1](https://github.com/actions/runner-images/blob/macos-15/20260824.0482/images/macos/macos-15-Readme.md)尚未预装 Python 3.15，因此通过 `actions/setup-python@v6` 显式选择 x64 运行时；GitHub 已提供 [Python 3.15.2 的 darwin-x64 安装包](https://github.com/actions/python-versions/releases/tag/3.15.2-40340363276)。
+- **公开下载：** [Releases](../../releases/latest) 以实际附件为准。[v2.15.0](../../releases/tag/v2.15.0) 提供 CPython 3.11–3.14 的 wheel。
+- **CI 验证：** [手动构建 #449](../../actions/runs/50474469441) 验证了 PyTorch 2.16.0 的 CPython 3.11–3.15 Intel wheel 均可安装并导入。手动构建仅上传 Actions artifacts，不发布 Release。
 
-截至 2026-10-29，[本项目 2.15.0 Release](https://github.com/Morton-Li/PyTorch-MacOS-Builder/releases/tag/v2.15.0)已有 Python 3.11–3.14 wheel；新增的 3.15 构建配置尚待 macOS CI 验证，没有已发布的 `cp315` wheel。现有逻辑会跳过已发布版本，新增矩阵不会自动补齐旧 Release；手动构建仅上传 artifact，不发布 Release。安装时以 Releases 的实际资产为准。
+GitHub Actions 每天北京时间 **02:00** 在默认分支 `main` 上触发定时构建，实际启动时间可能延后。已发布的版本会跳过；新版本须全部 wheel 构建和测试通过后才会自动发布。
 
-The build matrix targets regular CPython **3.11–3.15** on Intel **x86_64**, with a **macOS 11.0** wheel deployment target. PyTorch 2.15 officially supports Python 3.15. The `macos-15-intel` image does not preinstall it, so `actions/setup-python@v6` installs the available x64 runtime. As of 2026-10-29, this project's 2.15.0 Release contains only Python 3.11–3.14 wheels; the new 3.15 configuration still needs macOS CI validation. Existing releases are skipped, and manual builds upload artifacts without publishing releases. Free-threaded builds are not included.
+The matrix covers standard CPython **3.11–3.15** on Intel **x86_64** (no free-threaded builds). CI explicitly selects x64 runtimes with `actions/setup-python@v6` on `macos-15-intel` with Xcode 16.4. The wheels target **macOS 11.0**; CI does not test on macOS 11.
+
+- **Public downloads:** Check the assets on [Releases](../../releases/latest). [v2.15.0](../../releases/tag/v2.15.0) provides wheels for CPython 3.11–3.14.
+- **CI validation:** [Manual run #449](../../actions/runs/50474469441) installed and imported all five PyTorch 2.16.0 wheels for Intel CPython 3.11–3.15. Manual runs upload Actions artifacts only; they do not publish releases.
+
+GitHub Actions schedules a run on the default branch `main` daily at **02:00 Beijing time (18:00 UTC)**. Runs can start later. Previously released versions are skipped; a new release is published automatically only when all wheels build and pass testing.
 
 本项目构建的 PyTorch 安装包具有以下特性：
 
