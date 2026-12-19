@@ -121,6 +121,10 @@ jobs:
           key: pytorch-${{ needs.get_latest_tag.outputs.tag }}
           fail-on-cache-miss: true
 
+      - name: Set up ccache
+        if: steps.restore-ccache.outputs.cache-hit != 'true'
+        run: bash .github/scripts/install-ccache.sh
+
       - name: Build LibTorch
         if: steps.restore-ccache.outputs.cache-hit != 'true'
         env:
@@ -148,8 +152,6 @@ jobs:
         run: |
           set -e
           
-          brew install ccache
-          ccache --version
           ccache -s
 
           sudo xcode-select --switch /Applications/Xcode_16.4.app
@@ -264,6 +266,9 @@ jobs:
           path: /Users/runner/Library/Caches/ccache
           key: ccache-LibTorch-${{ needs.get_latest_tag.outputs.tag }}
 
+      - name: Set up ccache
+        run: bash .github/scripts/install-ccache.sh
+
       - name: Build wheel
         env:
           USE_CUDA: "OFF"
@@ -290,8 +295,6 @@ jobs:
         run: |
           set -e
 
-          brew install ccache
-          ccache --version
 
           sudo xcode-select --switch /Applications/Xcode_16.4.app
 
